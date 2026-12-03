@@ -1,0 +1,63 @@
+<!--/* =====================================================================
+     FRAGMENTO: header (antes web/vistas/header.jsp)
+     Se incluye en cada pagina con:  <th:block th:replace="~{header :: header}"></th:block>
+     Los datos (identidad, categoriasNav, deseos, permisos...) los pone
+     config/DatosVistaInterceptor.java antes de dibujar la pagina.
+     ===================================================================== */-->
+<th:block th:fragment="header" xmlns:th="http://www.thymeleaf.org">
+<div class="ticker"><div class="ticker-track">
+    <span>PEDIDOS POR WHATSAPP</span><span>ENVÍOS A TODA COLOMBIA</span><span>ATENCIÓN POR WHATSAPP <th:block th:text="${identidad.contactoWhatsapp}"></th:block></span>
+</div></div>
+<header class="site-header sticky-top">
+    <nav class="navbar navbar-expand-lg navbar-light container py-3">
+        <a class="navbar-brand brand" th:href="@{/home}"><img th:if="${identidad.logoUrl != null}" th:src="@{${'/' + identidad.logoUrl}}" th:alt="${identidad.nombreTienda}" style="height:32px"><th:block th:if="${identidad.logoUrl == null}"><th:block th:text="${marcaPrincipal}"></th:block> <span th:text="${marcaResto}"></span></th:block>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+        <span class="navbar-toggler-icon">
+        </span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav mx-auto">
+            <li class="nav-item" th:each="c : ${categoriasNav}">
+                <a class="nav-link" th:href="@{/categoria(id=${c.idCategoria})}" th:text="${c.nombreCategoria}"></a>
+            </li></ul>
+        <div class="d-flex align-items-center gap-2 header-iconos">
+            <button class="icon-btn" type="button" aria-label="Buscar" onclick="document.getElementById('cajaBusqueda').classList.toggle('mostrar')">🔍<span class="header-accion-label">Buscar</span></button>
+            <a class="header-action" th:href="@{/wishlist}" aria-label="Favoritos">♥<span class="header-badge" th:text="${deseos}">0</span><span class="header-accion-label">Favoritos</span>
+        </a><a th:if="${usuarioId == null}" class="icon-btn" th:href="@{/login}" aria-label="Ingresar">👤<span class="header-accion-label">Ingresar</span></a><div th:if="${usuarioId != null}" class="dropdown">
+    <button class="icon-btn dropdown-toggle" data-bs-toggle="dropdown" aria-label="Mi cuenta">👤<span class="header-accion-label">Cuenta</span></button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li>
+            <h6 class="dropdown-header" th:text="${usuarioNombre}"></h6>
+        </li>
+        <li>
+            <a class="dropdown-item" th:href="@{/profile}">Mi perfil</a>
+        </li><li th:if="${esPersonalAdmin}">
+            <hr class="dropdown-divider">
+        </li><li th:if="${esPersonalAdmin}">
+            <h6 class="dropdown-header">Administración</h6>
+        </li><li th:if="${puedeCategorias}">
+            <a class="dropdown-item" th:href="@{/admin/categorias}">Categorías</a>
+        </li><li th:if="${puedeProductos}">
+            <a class="dropdown-item" th:href="@{/admin/productos}">Productos</a>
+        </li><li th:if="${puedeIdentidad}">
+            <a class="dropdown-item" th:href="@{/admin/identidad}">Identidad</a>
+        </li><li th:if="${puedeUsuarios}">
+            <a class="dropdown-item" th:href="@{/admin/usuarios}">Usuarios</a>
+        </li><li>
+            <hr class="dropdown-divider">
+        </li>
+        <li>
+            <a class="dropdown-item" th:href="@{/logout}">Cerrar sesión</a>
+        </li>
+    </ul>
+</div></div>
+</div>
+</nav>
+<div class="search-box" id="cajaBusqueda">
+    <form class="container d-flex" method="get" th:action="@{/home}">
+        <input class="form-control" type="search" name="q" placeholder="Buscar productos..." th:value="${busquedaActual}" value="" autofocus>
+    </form>
+</div>
+</header>
+</th:block>

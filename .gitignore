@@ -1,0 +1,12 @@
+# Compilados de Maven y archivos de IntelliJ
+target/
+!.mvn/wrapper/maven-wrapper.jar
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+*.log
+
+# Datos privados de Gmail y Google (no se suben a GitHub)
+src/main/resources/configuracion-privada.properties

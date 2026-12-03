@@ -1,0 +1,204 @@
+<!doctype html>
+<!--/* Panel de productos (antes web/vistas/admin_productos.jsp). Controlador: AdminProductoController */-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Productos | SOEM Oficial</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link th:href="@{/css/estilo.css}" href="/css/estilo.css" rel="stylesheet">
+    </head>
+    <body><th:block th:replace="~{header :: header}"></th:block><main class="container py-5">
+    <p class="eyebrow">Administración</p>
+    <h1 class="section-title">Productos</h1><div th:if="${exito != null}" class="alert alert-success" th:text="${exito}"></div><div th:if="${error != null}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <h2 class="h5 mb-3" th:text="${editando != null} ? 'Editar producto' : 'Nuevo producto'"></h2>
+            <form class="bg-white p-4" method="post" th:action="@{/admin/productos}" enctype="multipart/form-data">
+                <input type="hidden" name="csrf" th:value="${csrf}">
+                <input type="hidden" name="action" th:value="${editando != null} ? 'actualizar' : 'crear'"><input th:if="${editando != null}" type="hidden" name="id" th:value="${editando.idProducto}">
+                <label class="form-label">Nombre</label>
+                <input class="form-control mb-3" name="nombre" required minlength="3" th:value="${editando != null} ? ${editando.nombreProducto} : ''">
+                <label class="form-label">Descripción</label>
+                <textarea class="form-control mb-3" name="descripcion" rows="3" th:text="${editando != null and editando.descripcion != null} ? ${editando.descripcion} : ''"></textarea>
+                <div class="row">
+                    <div class="col-6">
+                        <label class="form-label">Precio</label>
+                        <input class="form-control mb-3" type="number" step="1" min="1" name="precioProducto" required th:value="${editando != null} ? ${@formato.entero(editando.precioProducto)} : ''">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Precio oferta</label>
+                        <input class="form-control mb-3" type="number" step="1" min="1" name="precioOferta" th:value="${editando != null and editando.precioOferta != null} ? ${@formato.enteroOferta(editando.precioOferta)} : ''">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-6">
+                        <label class="form-label">Inicio oferta</label>
+                        <input class="form-control mb-3" type="datetime-local" name="fechaInicioOferta" th:value="${editando != null and editando.fechaInicioOferta != null} ? ${@formato.fechaHoraFormulario(editando.fechaInicioOferta)} : ''">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Fin oferta</label>
+                        <input class="form-control mb-3" type="datetime-local" name="fechaFinOferta" th:value="${editando != null and editando.fechaFinOferta != null} ? ${@formato.fechaHoraFormulario(editando.fechaFinOferta)} : ''">
+                    </div>
+                </div>
+                <th:block th:with="stockEd=${editando != null ? editando.cantidadStock : 20}">
+                <label class="form-label">Disponibilidad</label>
+                <select class="form-select mb-3" name="disponibilidad" required>
+                    <option value="disponible" th:selected="${stockEd > 5}">Disponible</option>
+                    <option value="pocas" th:selected="${stockEd >= 1 and stockEd <= 5}">Pocas unidades</option>
+                    <option value="agotado" th:selected="${stockEd <= 0}">No disponible</option>
+                </select>
+                </th:block>
+                <label class="form-label">Categoría</label>
+                <select class="form-select mb-3" name="categoriaId" id="categoriaSelect" required>
+                    <option th:each="c : ${categorias}" th:value="${c.idCategoria}" th:selected="${editando != null and editando.categoriaIdCategoria == c.idCategoria}" th:text="${c.nombreCategoria}"></option>
+                </select>
+                <label class="form-label">Subcategoría</label>
+                <select class="form-select mb-3" name="subcategoriaId" id="subcategoriaSelect">
+                    <option value="">Sin subcategoría</option>
+                    <option th:each="s : ${subcategorias}" th:value="${s.idSubcategoria}" th:data-categoria="${s.categoriaIdCategoria}" th:selected="${editando != null and s.idSubcategoria == editando.subCategoriaIdSubcategoria}" th:text="${s.nombreSubcategoria}"></option>
+                </select>
+                <label class="form-label">Estado</label>
+                <select class="form-select mb-3" name="estado">
+                    <option value="Activo" th:selected="${editando == null or 'Activo' == editando.estado}">Activo</option>
+                    <option value="Inactivo" th:selected="${editando != null and 'Inactivo' == editando.estado}">Inactivo</option>
+                </select>
+                <label class="form-label">Imagen<th:block th:if="${editando != null}"> (deja vacío para conservar la actual)</th:block></label>
+                <input class="form-control mb-4" type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp,.gif">
+                <button class="btn btn-gold" th:text="${editando != null} ? 'Guardar cambios' : 'Crear producto'"></button><th:block th:if="${editando != null}"> <a class="btn btn-outline-dark" th:href="@{/admin/productos}">Cancelar</a></th:block>
+            </form>
+        </div>
+
+        <div class="col-lg-7">
+            <form class="d-flex gap-2 mb-3" method="get" th:action="@{/admin/productos}">
+                <select class="form-select form-select-sm" name="categoria" onchange="this.form.submit()">
+                    <option value="">Todas las categorías</option>
+                    <option th:each="c : ${categorias}" th:value="${c.idCategoria}" th:selected="${('' + c.idCategoria) == filtroCategoria}" th:text="${c.nombreCategoria}"></option>
+                </select>
+                <select class="form-select form-select-sm" name="estado" onchange="this.form.submit()">
+                    <option value="">Todos los estados</option>
+                    <option value="Activo" th:selected="${'Activo' == filtroEstado}">Activo</option>
+                    <option value="Inactivo" th:selected="${'Inactivo' == filtroEstado}">Inactivo</option>
+                </select>
+            </form>
+            <div class="table-responsive bg-white p-3">
+                <table class="table align-middle admin-table">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Precio</th>
+                            <th>Disponibilidad</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody><tr th:each="p : ${productos}">
+                    <td><th:block th:text="${p.nombreProducto}"></th:block><th:block th:if="${p.precioOferta != null}"><br><small class="text-gold">Oferta: <th:block th:text="${@formato.cop(p.precioOferta)}"></th:block></small></th:block></td>
+                    <td th:text="${@formato.cop(p.precioProducto)}"></td>
+                    <td><span th:class="${p.cantidadStock <= 0} ? 'stock-out' : (${p.cantidadStock <= 5} ? 'stock-low' : 'stock-ok')" th:text="${p.cantidadStock <= 0} ? 'No disponible' : (${p.cantidadStock <= 5} ? 'Pocas unidades' : 'Disponible')"></span></td>
+                    <td th:text="${p.estado}"></td>
+                    <td class="d-flex gap-2">
+                        <a class="btn btn-sm btn-outline-dark" th:href="@{/admin/productos(editar=${p.idProducto})}">Editar</a>
+                        <form method="post" th:action="@{/admin/productos}" onsubmit="return confirm('¿Eliminar este producto?');">
+                            <input type="hidden" name="csrf" th:value="${csrf}">
+                            <input type="hidden" name="action" value="eliminar">
+                            <input type="hidden" name="id" th:value="${p.idProducto}">
+                            <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                        </form>
+                    </td>
+                </tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div><th:block th:if="${editando != null}">
+
+    <h2 class="h5 mt-5 mb-3">Variantes (talla / color / disponibilidad) de "<th:block th:text="${editando.nombreProducto}"></th:block>"</h2>
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <form class="bg-white p-4" method="post" th:action="@{/admin/productos}" id="formVariantes">
+                <input type="hidden" name="csrf" th:value="${csrf}">
+                <input type="hidden" name="action" value="guardarVariantes">
+                <input type="hidden" name="productoId" th:value="${editando.idProducto}">
+                <label class="form-label">Color</label>
+                <select class="form-select mb-3" id="colorSelVariante" name="colorId" required>
+                    <option th:each="co : ${colores}" th:value="${co.idColor}" th:text="${co.nombreColor}"></option>
+                </select>
+                <label class="form-label">Tallas de este producto</label>
+                <p class="text-secondary small mb-2">Elige si cada talla está disponible en este color. Deja "No disponible" en las que no se venden.</p>
+                <div class="input-group mb-2" th:each="t : ${tallas}">
+                    <span class="input-group-text" style="width:4.5rem" th:text="${t.nombreTalla}"></span>
+                    <select class="form-select disp-talla" th:data-talla="${t.idTalla}" th:name="|disp_${t.idTalla}|">
+                        <option value="">No disponible</option>
+                        <option value="disponible">Disponible</option>
+                        <option value="pocas">Pocas unidades</option>
+                    </select>
+                </div>
+                <button class="btn btn-dark mt-2">Guardar tallas</button>
+            </form>
+            <script th:inline="javascript">
+            (function(){
+                var variantesPorColor=[[${variantesPorColor}]];
+                var colorSel=document.getElementById('colorSelVariante');
+                var selects=document.querySelectorAll('.disp-talla');
+                function cargar(){
+                    var deEsteColor=variantesPorColor[colorSel.value]||{};
+                    selects.forEach(function(sel){
+                        var n=deEsteColor[sel.getAttribute('data-talla')]||0;
+                        sel.value = n<=0 ? '' : (n<=5 ? 'pocas' : 'disponible');
+                    });
+                }
+                colorSel.addEventListener('change',cargar);
+                cargar();
+            })();
+            </script>
+        </div>
+        <div class="col-lg-7">
+            <div class="table-responsive bg-white p-3">
+                <table class="table align-middle admin-table">
+                    <thead>
+                        <tr>
+                            <th>Color</th>
+                            <th>Talla</th>
+                            <th>Disponibilidad</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody><tr th:each="v : ${variantes}">
+                    <td th:text="${nombresColor[v.coloresIdColor] ?: ''}"></td>
+                    <td th:text="${nombresTalla[v.tallaIdTalla] ?: ''}"></td>
+                    <td><span th:class="${v.cantidadDisponible <= 5} ? 'stock-low' : 'stock-ok'" th:text="${v.cantidadDisponible <= 5} ? 'Pocas unidades' : 'Disponible'"></span></td>
+                    <td>
+                        <form method="post" th:action="@{/admin/productos}" onsubmit="return confirm('¿Eliminar esta variante?');">
+                            <input type="hidden" name="csrf" th:value="${csrf}">
+                            <input type="hidden" name="action" value="eliminarVariante">
+                            <input type="hidden" name="productoId" th:value="${v.productoIdProducto}">
+                            <input type="hidden" name="colorId" th:value="${v.coloresIdColor}">
+                            <input type="hidden" name="tallaId" th:value="${v.tallaIdTalla}">
+                            <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                        </form>
+                    </td>
+                </tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div></th:block>
+</main><th:block th:replace="~{footer :: footer}"></th:block>
+<script>
+(function(){
+    var catSel=document.getElementById('categoriaSelect');
+    var subSel=document.getElementById('subcategoriaSelect');
+    if(!catSel||!subSel) return;
+    var todas=Array.prototype.slice.call(subSel.querySelectorAll('option[data-categoria]'));
+    function filtrar(){
+        var cat=catSel.value;
+        var actual=subSel.value;
+        todas.forEach(function(o){ o.hidden = o.getAttribute('data-categoria')!==cat; });
+        if(subSel.selectedOptions[0] && subSel.selectedOptions[0].hidden) subSel.value='';
+    }
+    catSel.addEventListener('change',filtrar);
+    filtrar();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+/* SOEM Oficial — estilo minimalista blanco y negro.
+   --gold sigue existiendo (lo inyecta header.jsp desde Configuracion_Sitio,
+   /admin/identidad) para no perder la personalización de marca, pero su
+   valor por defecto ahora es negro. Donde el contraste dependía de que
+   --gold fuera un tono claro (texto oscuro sobre fondo dorado) se fijó
+   explícitamente en blanco/negro para que siga siendo legible aunque el
+   acento configurado sea oscuro. */
+:root{--ink:#0a0a0a;--gold:#0a0a0a;--cream:#f7f7f7;--line:#e2e2e2;--muted:#6b6b6b}
+*{box-sizing:border-box}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--cream);color:var(--ink)}
+
+/* Header */
+.site-header{background:#fff;box-shadow:0 1px 0 var(--line);position:relative}
+.brand{font-weight:800;letter-spacing:.16em;color:var(--ink)}
+.brand span,.text-gold{color:var(--gold)}
+.nav-link{font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)!important}
+.header-action{color:var(--ink);text-decoration:none;position:relative;font-size:1.2rem;padding:.3rem}
+.header-badge{position:absolute;top:-.25rem;right:-.3rem;min-width:1rem;height:1rem;border-radius:1rem;background:var(--gold);color:#fff;font-size:.65rem;text-align:center;font-weight:800;line-height:1rem}
+.icon-btn{background:none;border:0;color:var(--ink);font-size:1.15rem;padding:.3rem .4rem;cursor:pointer;line-height:1}
+.header-accion-label{display:none}
+.search-box{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border-bottom:1px solid var(--line);padding:1rem 0;box-shadow:0 8px 16px #0000000d;z-index:20}
+.search-box.mostrar{display:block}
+.search-box input{max-width:600px;margin:0 auto}
+
+/* Ticker: franja fija y silenciosa (sin animación ni fondo negro) */
+.ticker{background:#fff;border-bottom:1px solid var(--line);padding:.5rem 0;text-align:center}
+.ticker-track span{display:inline-block;padding:0 1rem;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.ticker-track span:not(:last-child){border-right:1px solid var(--line)}
+
+/* Menú colapsado (móvil/tablet): separa categorías de las acciones y les da aire */
+@media(max-width:991.98px){
+    .navbar-collapse{padding-top:1rem}
+    .navbar-nav{width:100%}
+    .navbar-nav .nav-link{padding:.75rem .25rem;border-bottom:1px solid var(--line)}
+    .header-iconos{width:100%;justify-content:space-around;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line);gap:0!important}
+    .header-iconos .icon-btn,.header-iconos .header-action,.header-iconos .dropdown{display:flex;flex-direction:column;align-items:center;gap:.25rem}
+    .header-accion-label{display:block;font-size:.68rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+}
+
+/* Botones y etiquetas */
+.btn-gold{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:700}
+.btn-gold:hover{background:#2b2b2b;border-color:#2b2b2b;color:#fff}
+.eyebrow{color:var(--muted);font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;font-weight:800}
+.section-title{font-weight:800;letter-spacing:-.04em}
+
+/* Tarjetas: borde fino en vez de sombra, sin animación de elevación */
+.category-card,.product-card{border:1px solid var(--line);background:#fff;box-shadow:none;transition:border-color .2s}
+.category-card:hover,.product-card:hover{border-color:var(--ink)}
+.category-card img,.product-image{height:300px;width:100%;object-fit:cover}
+.product-image{height:350px}
+/* La tarjeta y su card-body se estiran para llenar el alto de la fila/carrusel,
+   así el botón queda siempre pegado abajo sin importar cuánto ocupe el nombre. */
+.product-card{display:flex;flex-direction:column;height:100%}
+.product-card .card-body{padding:1.25rem;flex:1 1 auto;display:flex;flex-direction:column}
+.product-card .card-body h3{min-height:2.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.price{font-size:1.2rem;font-weight:800}
+.old-price{color:var(--muted);text-decoration:line-through;font-size:.9rem}
+.badge-offer{background:var(--gold);color:#fff}
+.badge-stockout{background:var(--ink);color:#fff}
+.stock-ok{color:#15803d;font-size:.85rem;font-weight:600}
+.stock-out{color:var(--muted);font-size:.85rem}
+.stock-low{color:#b45309;font-size:.85rem;font-weight:600}
+.breadcrumb-soem{font-size:.85rem;color:var(--muted)}
+.breadcrumb-soem a{color:var(--muted);text-decoration:none}
+
+/* Ficha de producto */
+.product-detail-image{width:100%;min-height:430px;object-fit:cover;cursor:zoom-in}
+.price-panel{background:#fff;border-left:4px solid var(--gold);padding:1.3rem}
+.choice-label{display:block;font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.45rem}
+.choice-help{display:block;font-size:.75rem;color:var(--muted);margin-top:.4rem}
+.choice-fija{margin:0;font-size:1rem;font-weight:600}
+.opciones-compra .form-select,.opciones-compra .form-control{border-color:var(--line);border-radius:0;padding:.6rem .75rem;height:auto}
+.opciones-compra .form-select:focus,.opciones-compra .form-control:focus{box-shadow:none}
+
+.lightbox{display:none;position:fixed;inset:0;background:#000000ee;z-index:1050;align-items:center;justify-content:center;padding:2.5rem}
+.lightbox.mostrar{display:flex}
+.lightbox img{max-width:100%;max-height:100%;object-fit:contain}
+.lightbox-cerrar{position:absolute;top:1rem;right:1.25rem;background:none;border:0;color:#fff;font-size:2.4rem;line-height:1;cursor:pointer}
+
+/* Footer (fondo oscuro: los títulos van en blanco, no en el acento) */
+.footer{background:var(--ink);color:#d0d0d0}
+.footer a{color:#d0d0d0;text-decoration:none}
+.footer h6{color:#fff;letter-spacing:.12em;text-transform:uppercase}
+
+/* Autenticación y formularios */
+.auth-wrap{min-height:75vh;display:grid;place-items:center}
+.auth-card{width:min(100%,500px);background:#fff;padding:2.5rem;border:1px solid var(--line)}
+.form-control:focus,.form-select:focus{border-color:var(--ink);box-shadow:0 0 0 .2rem #0000001a}
+.notice{background:#f2f2f2;border-left:4px solid var(--ink);padding:1rem}
+
+.admin-table{font-size:.9rem}
+
+@media(max-width:768px){.product-image{height:280px}.category-card img{height:200px}}
+
+/* --- Home: hero, carruseles, banner, social --- */
+.hero-carousel .carousel-item{min-height:560px;background-size:cover;background-position:center;position:relative}
+.hero-carousel .carousel-item.active{display:flex;align-items:center}
+.hero-carousel .carousel-item:before{content:"";position:absolute;inset:0;background:#00000066}
+.hero-carousel .hero-caption{position:relative;z-index:1;color:#fff;padding:0 1rem}
+.hero-carousel .hero-caption .eyebrow{color:#e5e5e5}
+.hero-carousel .hero-caption h1{font-size:clamp(2.3rem,5.5vw,4.8rem);font-weight:800;max-width:680px;line-height:1.05}
+@media(max-width:768px){.hero-carousel .carousel-item{min-height:420px}}
+
+.carrusel-wrap{position:relative}
+.carrusel-horizontal{display:flex;gap:1.1rem;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:.5rem .1rem 1.5rem;-ms-overflow-style:none;scrollbar-width:none}
+.carrusel-horizontal::-webkit-scrollbar{display:none}
+.carrusel-horizontal .product-card{flex:0 0 240px;scroll-snap-align:start}
+.carrusel-flecha{position:absolute;top:42%;transform:translateY(-50%);width:2.6rem;height:2.6rem;border-radius:50%;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:1.2rem;cursor:pointer;z-index:2}
+.carrusel-flecha--prev{left:-.6rem}
+.carrusel-flecha--next{right:-.6rem}
+@media(max-width:768px){.carrusel-flecha{display:none}.carrusel-horizontal .product-card{flex-basis:200px}}
+
+.banner-oferta{background:var(--ink);color:#fff;padding:2.4rem 0;text-align:center}
+.banner-oferta .oferta-pct{font-size:clamp(2.4rem,6vw,4rem);font-weight:800;color:#fff}
+
+
+.social-strip{display:flex;gap:.9rem;overflow-x:auto;padding-bottom:.5rem;-ms-overflow-style:none;scrollbar-width:none}
+.social-strip::-webkit-scrollbar{display:none}
+.social-strip a{flex:0 0 160px;aspect-ratio:1/1;overflow:hidden;display:block;border:1px solid var(--line)}
+.social-strip img{width:100%;height:100%;object-fit:cover;transition:.3s}
+.social-strip a:hover img{transform:scale(1.04)}
+
+/* Boton flotante de WhatsApp (esquina inferior derecha) */
+.whatsapp-flotante{position:fixed;right:20px;bottom:20px;z-index:1050;width:60px;height:60px;border-radius:50%;background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .2s ease,box-shadow .2s ease}
+.whatsapp-flotante:hover,.whatsapp-flotante:focus-visible{color:#fff;transform:scale(1.08);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+@media (max-width:576px){.whatsapp-flotante{right:16px;bottom:16px;width:54px;height:54px}}
+
+/* Ojito para mostrar u ocultar la contraseña */
+.campo-password{position:relative}
+.campo-password .form-control{padding-right:2.75rem}
+.ver-password{position:absolute;top:50%;right:.5rem;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);padding:.25rem;line-height:0;cursor:pointer}
+.ver-password:hover,.ver-password:focus-visible{color:var(--ink)}
+
+/* Boton "Continuar con Google" */
+.separador-o{display:flex;align-items:center;gap:.75rem;margin:1.25rem 0;color:var(--muted);font-size:.85rem}
+.separador-o::before,.separador-o::after{content:"";flex:1;height:1px;background:var(--line)}
+.btn-google{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;padding:.55rem 1rem;border:1px solid #dadce0;border-radius:.375rem;background:#fff;color:#1f1f1f;font-weight:500;text-decoration:none;transition:background .15s ease,box-shadow .15s ease}
+.btn-google:hover,.btn-google:focus-visible{background:#f8f9fa;color:#1f1f1f;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.estado-stock{display:flex;align-items:center;gap:.9rem;padding:1rem 1.25rem;border-radius:14px;color:#fff;margin-bottom:1.4rem;box-shadow:0 8px 22px rgba(0,0,0,.15)}
+.estado-stock strong{display:block;font-size:1.25rem;font-weight:800;letter-spacing:.02em;line-height:1.2}
+.estado-stock small{display:block;font-size:.9rem;opacity:.92}
+.estado-icono{flex:0 0 auto;width:2.4rem;height:2.4rem;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.25);font-size:1.25rem;font-weight:900}
+.estado-ok{background:linear-gradient(135deg,#16a34a,#22c55e)}
+.estado-pocas{background:linear-gradient(135deg,#ea580c,#f59e0b);animation:latido 1.6s ease-in-out infinite}
+.estado-agotado{background:linear-gradient(135deg,#4b5563,#6b7280)}
+@keyframes latido{0%,100%{transform:scale(1);box-shadow:0 8px 22px rgba(234,88,12,.25)}50%{transform:scale(1.025);box-shadow:0 10px 30px rgba(234,88,12,.55)}}
+@media (prefers-reduced-motion:reduce){.estado-pocas{animation:none}}
+.enlace-imagen{display:block;cursor:pointer}
